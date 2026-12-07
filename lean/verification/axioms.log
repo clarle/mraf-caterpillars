@@ -1,0 +1,33 @@
+Mraf.permutation_amplification {n t : ℕ} (p : Equiv.Perm (Fin n)) (ht : 0 < t) :
+  Mraf.sourceOpt ⇑(Mraf.inflate p t) = t * Mraf.sourceOpt ⇑p
+Mraf.caterpillar_reduction_correct (hcomparison : Mraf.CaterpillarComparison) {n : ℕ} (p : Equiv.Perm (Fin n)) (k : ℕ) :
+  Mraf.sourceOpt ⇑p ≤ k ↔ Mraf.quartetMraf ⇑(Mraf.inflate p (8 * k + 1)) ≤ (8 * k + 1) * k
+Mraf.caterpillar_exact_recovery (hcomparison : Mraf.CaterpillarComparison) {n : ℕ} (p : Equiv.Perm (Fin n)) :
+  Mraf.sourceOpt ⇑p = (Mraf.quartetMraf ⇑(Mraf.inflate p (8 * n + 1)) + (8 * n + 1) - 1) / (8 * n + 1)
+Mraf.reduction_size_bound (I : Mraf.Instance) (hn : 1 ≤ I.size) (hk : I.budget ≤ I.size) :
+  (Mraf.reduction I).size ≤ 81 * I.size ^ 3
+'Mraf.resource_coloring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mraf.InflatedColoring.local_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mraf.InflatedColoring.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mraf.inflatedColoring_iff_sourceColoring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mraf.permutation_amplification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mraf.quartetMraf_le_sourceOpt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mraf.gap_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mraf.caterpillar_reduction_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mraf.caterpillar_exact_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mraf.reduction_preserves_answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mraf.reduction_size_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mraf.example_inflated_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mraf.example_source_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mraf.example_inflated_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Mraf.uniform_reduction_correct (hcomparison : Mraf.CaterpillarComparison) {n : ℕ} (p : Equiv.Perm (Fin n)) (hn : 0 < n)
+  (k : ℕ) : Mraf.sourceOpt ⇑p ≤ k ↔ Mraf.quartetMraf ⇑(Mraf.inflate p (32 * n)) ≤ 32 * n * k
+Mraf.uniform_exact_recovery (hcomparison : Mraf.CaterpillarComparison) {n : ℕ} (p : Equiv.Perm (Fin n)) (hn : 0 < n) :
+  Mraf.sourceOpt ⇑p = (Mraf.quartetMraf ⇑(Mraf.inflate p (32 * n)) + 32 * n - 1) / (32 * n)
+Mraf.uniformReduction_size (I : Mraf.Instance) : (Mraf.uniformReduction I).size = 1024 * I.size ^ 3
+'Mraf.uniform_half_step_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mraf.uniform_half_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mraf.uniform_exact_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mraf.uniform_reduction_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mraf.uniformReduction_preserves_answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mraf.uniformReduction_size' depends on axioms: [propext, Classical.choice, Quot.sound]

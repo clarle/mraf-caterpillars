@@ -1,0 +1,30 @@
+# Lean compiler, dependencies, and local toolchains
+.lake/
+.toolchain/
+.elan/
+*.olean
+*.ilean
+*.trace
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Generated submission archive
+/dist/
+
+# Transient paper build products; main.bbl and the named preprint are retained
+/paper/*.aux
+/paper/*.blg
+/paper/*.fdb_latexmk
+/paper/*.fls
+/paper/*.log
+/paper/*.out
+/paper/*.synctex.gz
+/paper/*.xdv
+/paper/main.pdf
+
+# Editor and operating-system files
+.DS_Store
+*.swp
+*~

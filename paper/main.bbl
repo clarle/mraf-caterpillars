@@ -1,0 +1,47 @@
+\begin{thebibliography}{1}
+
+\bibitem{ArdevolMartinezEtAl2026}
+Virginia Ard{\'e}vol~Mart{\'i}nez, Steven Chaplick, Steven Kelk, Ruben Meuwese,
+  Mat{\'u}{\v s} Mihal{\'a}k, and Georgios Stamoulis.
+\newblock Relaxed agreement forests of phylogenetic trees.
+\newblock {\em Journal of Graph Algorithms and Applications}, 30(1):25--46,
+  2026.
+\newblock \url{https://doi.org/10.7155/jgaa.v30i1.2962}.
+
+\bibitem{deMouraUllrich2021}
+Leonardo de~Moura and Sebastian Ullrich.
+\newblock The {Lean} 4 theorem prover and programming language.
+\newblock In {\em Automated Deduction---{CADE} 28}, volume 12699 of {\em
+  Lecture Notes in Computer Science}, pages 625--635. Springer, 2021.
+\newblock \url{https://doi.org/10.1007/978-3-030-79876-5_37}.
+
+\bibitem{Epple2011}
+Dennis D.~A. Epple.
+\newblock {\em Graph Partitions and the Bichromatic Number}.
+\newblock PhD thesis, University of Victoria, 2011.
+\newblock Available from the
+  \href{https://dspace.library.uvic.ca/bitstreams/e3910fbd-3e36-4790-862d-26091f1b1e8f/download}{University
+  of Victoria repository}.
+
+\bibitem{HeggernesEtAl2013}
+Pinar Heggernes, Dieter Kratsch, Daniel Lokshtanov, Venkatesh Raman, and Saket
+  Saurabh.
+\newblock Fixed-parameter algorithms for {Cochromatic Number} and {Disjoint
+  Rectangle Stabbing} via iterative localization.
+\newblock {\em Information and Computation}, 231:109--116, 2013.
+\newblock \url{https://doi.org/10.1016/j.ic.2013.08.007}.
+
+\bibitem{mathlib2020}
+{The mathlib Community}.
+\newblock The {Lean} mathematical library.
+\newblock In {\em Proceedings of the 9th {ACM SIGPLAN} International Conference
+  on Certified Programs and Proofs}, CPP '20. ACM, 2020.
+\newblock \url{https://doi.org/10.1145/3372885.3373824}.
+
+\bibitem{Wagner1984}
+Klaus~W. Wagner.
+\newblock Monotonic coverings of finite sets.
+\newblock {\em Elektronische Informationsverarbeitung und Kybernetik},
+  20(12):633--639, 1984.
+
+\end{thebibliography}

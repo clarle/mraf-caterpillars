@@ -1,0 +1,47 @@
+name: Preprint build
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paper-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Compile the preprint
+        uses: xu-cheng/latex-action@ff8b2a7727fcf3ff3caf258e5df1f2247a570ba3
+        with:
+          root_file: main.tex
+          working_directory: paper
+          texlive_version: "2025"
+
+      - name: Package the PDF and arXiv sources
+        run: |
+          mkdir -p dist
+          cp paper/main.pdf dist/mraf_caterpillars.pdf
+          python3 scripts/package_arxiv.py
+
+      - name: Upload the preprint and source package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: preprint-and-arxiv-source
+          path: |
+            dist/mraf_caterpillars.pdf
+            dist/mraf_caterpillars_arxiv_source.zip
+          if-no-files-found: error
+          retention-days: 30

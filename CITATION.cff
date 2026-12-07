@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying preprint and identify the repository commit used."
+title: "Maximum Relaxed Agreement Forests on Caterpillars"
+type: software
+authors:
+  - family-names: Leung
+    given-names: Clarence
+    email: clarence.leung@mail.mcgill.ca
+version: 0.1.0
+date-released: 2026-12-07
+url: "https://github.com/clarle/mraf-caterpillars"
+repository-code: "https://github.com/clarle/mraf-caterpillars"
+abstract: >-
+  Preprint and partial Lean formalization for MRAF on unrooted binary
+  caterpillars. The formal artifact verifies exact permutation amplification
+  and a conditional reduction with an explicit caterpillar-comparison hypothesis.
+keywords:
+  - phylogenetics
+  - relaxed agreement forests
+  - caterpillars
+  - Lean
+  - formal verification
+  - computational complexity
+preferred-citation:
+  type: unpublished
+  title: "Maximum Relaxed Agreement Forests on Caterpillars"
+  authors:
+    - family-names: Leung
+      given-names: Clarence
+      email: clarence.leung@mail.mcgill.ca
+  year: 2026
+  date-released: 2026-12-06
+  url: "https://github.com/clarle/mraf-caterpillars/blob/main/paper/mraf_caterpillars.pdf"
+  notes: "Preprint with a partial Lean formalization. Cite the repository commit for reproducibility."

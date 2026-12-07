@@ -1,0 +1,150 @@
+{
+  "status": "Verified amplification; reduction conditional on CaterpillarComparison",
+  "lean": "4.19.0",
+  "mathlib": "v4.19.0",
+  "mathlib_revision": "c44e0c8ee63ca166450922a373c7409c5d26b00b",
+  "steps": {
+    "build": {
+      "exit_code": 0,
+      "log": "verification/build.log"
+    },
+    "axioms": {
+      "exit_code": 0,
+      "log": "verification/axioms.log"
+    },
+    "standalone": {
+      "exit_code": 0,
+      "log": "verification/standalone.log"
+    }
+  },
+  "axiom_dependencies": {
+    "Mraf.resource_coloring": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Mraf.InflatedColoring.local_dichotomy": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Mraf.InflatedColoring.recover": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Mraf.inflatedColoring_iff_sourceColoring": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Mraf.permutation_amplification": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Mraf.quartetMraf_le_sourceOpt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Mraf.gap_reduction": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Mraf.caterpillar_reduction_correct": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Mraf.caterpillar_exact_recovery": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Mraf.reduction_preserves_answer": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Mraf.reduction_size_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Mraf.example_inflated_values": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Mraf.example_source_optimum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Mraf.example_inflated_optimum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Mraf.uniform_half_step_arithmetic": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Mraf.uniform_half_step": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Mraf.uniform_exact_recovery": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Mraf.uniform_reduction_correct": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Mraf.uniformReduction_preserves_answer": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Mraf.uniformReduction_size": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "unproved_external_proposition": "Mraf.CaterpillarComparison",
+  "remaining_external_obligations": [
+    "Published upper comparison for the quartet objective",
+    "Graph-defined binary caterpillars and quartet characterization",
+    "Encoded PIMS NP-hardness, empty-instance handling, and polynomial runtime",
+    "NP membership for an NP-completeness claim"
+  ],
+  "sha256": {
+    "Mraf/AmplificationDefs.lean": "710d3527aec457d873db63473877030d4d69599e8a1ca056032f87c9058b9bd7",
+    "Mraf/ResourceRank.lean": "0202a7b886169e057a4b4e431dbc71ef809c94ccd87ba524e6cfa474c30ef542",
+    "Mraf/Amplification.lean": "cafc19b58a0eb7d672bd8325985735d77d0f8d5524d7d9c777cd6f82610fa5ab",
+    "Mraf/Inflation.lean": "5811f82619d45972d361b89ea1900cc60df02bcead74ce55ff728a794f38684d",
+    "Mraf/Optimum.lean": "d38613b98df4ff851825c5ea0ce64a754076fa9101d16629b2ff9561b3a5d2fc",
+    "Mraf/Caterpillar.lean": "5fe87dfdbf52f35232260d0faac4138d509ba5d9f231b274d48667feea8ba6ab",
+    "Mraf/Gap.lean": "3c780af6a317e9a74aa5b14197c7a991c22f85a110986071aa72c23e9586aad4",
+    "Mraf/Reduction.lean": "6fcab2f819b3b888f434ca87547e7700181ab5e121c3a7c91ec4e6cc54f32074",
+    "Mraf/Uniform.lean": "6b2d9eb681d734a69dcfde9896072dfb94b3c600e6358d24670b329ad12a05c8",
+    "Mraf/Example.lean": "1f6dc29075de18d13a077cc3d0a39f110497b6b32bd61c9897732cc830aaa2ed",
+    "Mraf.lean": "56727b36a14205b85ec0e80fce09a41e482a020483010692f0963617fa6b6432",
+    "MrafCaterpillar.lean": "1e6c0176fc2f45486c78644158567632dd09dbb87fc28118849c45767c3a7c0d",
+    "Verify.lean": "235d674407218eb4c6d0ae9da411c12b71b5be5afee2bbe7f7081c3f0c41d3b5",
+    "README.md": "840b73157a51d45fcd7075fdc8d9e55bfa9fa38033991331930fd599f5da4349",
+    "AUDIT.md": "5b45d2f4dc21d5bdf85dc6ad67c8a8a6a5f67517e89b6d8b0f036c452024b239",
+    "lean-toolchain": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea",
+    "lakefile.toml": "213ee192ee75150eb8e1c470bc68fef2c8192a5cfd6a17b15f2b0781d3113fc4",
+    "lake-manifest.json": "f6a8b0747f634a82d3296c562024b90302586511506c79cb2b9b05aa9440161c",
+    "scripts/verify.py": "77bc8e2ffee17c0de351074b42687e75e0469d7d6aca1c83848378d7cb5ef526"
+  }
+}

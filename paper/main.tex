@@ -1,0 +1,638 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Maximum Relaxed Agreement Forests on Caterpillars},
+  pdfauthor={Clarence Leung},
+  pdfsubject={NP-completeness, phylogenetic trees, and permutation amplification},
+  pdfkeywords={relaxed agreement forest, caterpillar, phylogenetics, monotone subsequences, NP-completeness}
+}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\mraf}{\operatorname{mraf}}
+\newcommand{\LIS}{\operatorname{LIS}}
+\newcommand{\LDS}{\operatorname{LDS}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\definecolor{upcolor}{RGB}{31,94,141}
+\definecolor{downcolor}{RGB}{153,71,43}
+
+\title{Maximum Relaxed Agreement Forests\\on Caterpillars}
+\author{Clarence Leung\\[3pt]
+  \small\href{mailto:clarence.leung@mail.mcgill.ca}
+  {\texttt{clarence.leung@mail.mcgill.ca}}}
+\date{December 6, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that deciding whether two unrooted binary caterpillar phylogenetic
+trees admit a relaxed agreement forest with at most \(K\) components is
+NP-complete, when \(K\) is part of the input. This resolves the caterpillar
+complexity question posed by Ard\'evol Mart\'inez et al.\ in their study of
+relaxed agreement forests. The reduction uses an exact amplification identity
+for Partition into Monotone Subsequences (PIMS). If \(H_t\) consists of \(t\)
+increasingly ordered decreasing blocks of length \(t\), then inflating every
+entry of a permutation \(\pi\) by \(H_t\) multiplies its PIMS optimum by
+exactly \(t\). Combining this identity with the established additive comparison
+between PIMS and caterpillar MRAF yields a polynomial many-one reduction.
+For a permutation of length \(n\), the choice \(t=32n\) also recovers the
+original PIMS optimum by rounding up one scaled MRAF optimum. An accompanying
+Lean development verifies the amplification identity and the reduction
+arithmetic with the published comparison supplied as an explicit hypothesis.
+\end{abstract}
+
+\noindent\textbf{Keywords:} phylogenetic trees; relaxed agreement forests;
+caterpillars; monotone subsequences; NP-completeness.
+
+\section{Introduction}
+
+Relaxed agreement forests partition a common taxon set into subsets on which
+two phylogenetic trees agree, while allowing the induced subtrees to overlap.
+The objective is to minimize the number of parts. Ard\'evol Mart\'inez
+et al.~\cite{ArdevolMartinezEtAl2026} introduced this problem, established its
+general hardness, and left open its complexity when both input trees are
+caterpillars, whose internal vertices form a single path. We prove the
+following.
+
+\begin{theorem}\label{thm:main}
+Given two unrooted binary caterpillar phylogenetic trees on the same leaf set
+and a nonnegative integer \(K\), deciding whether they admit a relaxed
+agreement forest with at most \(K\) components is NP-complete.
+Consequently, computing the minimum number of components is NP-hard.
+\end{theorem}
+
+\paragraph{Relation to earlier results.}
+The caterpillar restriction concerns both complete input trees.
+The general-tree hardness construction of Ard\'evol Mart\'inez
+et al.~\cite[Section~3]{ArdevolMartinezEtAl2026} starts with identity and
+permutation caterpillars, but its auxiliary attachments produce branching
+internal skeletons in both output trees. Thus that construction does not
+establish hardness on two caterpillars. The journal version also proves
+hardness for an endpoint-constrained variant on two
+caterpillars~\cite[Theorem~3]{ArdevolMartinezEtAl2026}, in which the first and
+last taxa of each component, along the first caterpillar's spine ordering,
+are specified as part of the input.
+Theorem~\ref{thm:main} concerns ordinary MRAF, with no prescribed component
+endpoints, and resolves the ordinary caterpillar case left open in
+\cite[Section~7]{ArdevolMartinezEtAl2026}.
+
+Ard\'evol Mart\'inez et al.~\cite[Theorem~2]{ArdevolMartinezEtAl2026}
+give an \(O(N^{3K+2})\)-time algorithm on \(N\) taxa whenever at least one
+input tree is a caterpillar. Thus every fixed-\(K\) case is polynomial-time
+solvable. Our theorem concerns variable budgets and is compatible with this
+XP algorithm and with possible fixed-parameter tractability in \(K\).
+
+\paragraph{Contributions.}
+Our contributions are threefold.
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Complexity on caterpillars.}
+We prove NP-completeness for ordinary MRAF when both input trees are
+unrooted binary caterpillars and the component budget is part of the input
+(Theorem~\ref{thm:main}). Consequently, exact optimization remains NP-hard
+under this restriction.
+
+\item \textbf{Exact amplification and recovery.}
+We give a self-contained amplification proof for
+\emph{Partition into Monotone Subsequences} (PIMS), and combine it with the
+published caterpillar comparison to obtain a polynomial many-one reduction
+that preserves the caterpillar shape of both trees.
+The same construction recovers the PIMS optimum from one exact
+caterpillar-MRAF computation, followed by division and rounding upward
+(Theorem~\ref{thm:amp}, Lemma~\ref{lem:recovery}, and
+Corollary~\ref{cor:oracle}).
+
+\item \textbf{Verification of the combinatorial core.}
+An accompanying Lean development verifies exact amplification and the
+output-size identity. With the published comparison supplied as an explicit
+hypothesis, it also verifies recovery and decision equivalence for a formal
+quartet formulation. The graph interpretation and complexity-theoretic
+ingredients are supplied by the written proof and cited results;
+Section~\ref{sec:formal} specifies the boundary of the machine-checked
+argument.
+\end{enumerate}
+
+\paragraph{Proof overview.}
+The proof reduces from PIMS.
+For a permutation \(\pi\), let \(P(\pi)\) be the minimum number of increasing
+or decreasing subsequences in a partition of its entries. Deciding whether
+\(P(\pi)\leq k\) is NP-complete~\cite{Wagner1984,HeggernesEtAl2013}.
+If \(M(\pi)\) denotes the MRAF optimum of the identity caterpillar and the
+caterpillar ordered by \(\pi\), the comparison of
+Ard\'evol Mart\'inez et al.~\cite[Lemma~5]{ArdevolMartinezEtAl2026},
+\[
+M(\pi)\leq P(\pi)\leq M(\pi)+2\sqrt{2M(\pi)}
+\]
+does not by itself distinguish consecutive PIMS objective values. The
+reduction amplifies those values until the additive discrepancy cannot
+conceal a difference of one in the original instance.
+
+Specifically, we replace every entry of \(\pi\) with a square layered
+permutation \(H_t\). We prove
+\[
+P(\pi[H_t])=tP(\pi)
+\]
+by a direct counting argument that permits arbitrary mixtures of increasing
+and decreasing subsequences inside each gadget. Taking \(t=32n\), where
+\(n\) is the length of \(\pi\), bounds the entire MRAF discrepancy by \(t/2\).
+Thus the exact PIMS optimum is recovered by the formula
+\[
+P(\pi)=\ceil{\frac{M(\pi[H_{32n}])}{32n}}.
+\]
+The resulting caterpillars each have \(1024n^3\) leaves. Their size is
+independent of the input threshold \(k\).
+
+PIMS can also be viewed as cochromatic coloring of a permutation
+graph~\cite{HeggernesEtAl2013}. Under this representation, inflation is a
+lexicographic product, and the gadget graph is the disjoint union of \(t\)
+copies of \(K_t\). General cochromatic product bounds were studied by
+Epple~\cite[Section~5.2]{Epple2011}; in particular, his
+Proposition~5.2.8 specializes to the upper inequality in our amplification
+identity. We give a self-contained proof of the exact identity needed here.
+The contribution is its use to transfer hardness to unconstrained
+caterpillar MRAF.
+
+Section~\ref{sec:prelim} fixes the definitions and records the published
+comparison. Section~\ref{sec:amp} proves exact amplification.
+Section~\ref{sec:hardness} gives the reduction and proves
+Theorem~\ref{thm:main}. Section~\ref{sec:formal} specifies the scope of the
+accompanying formal verification.
+
+\section{Preliminaries}\label{sec:prelim}
+
+Trees are represented explicitly, and integer input parameters are
+represented in binary.
+
+\subsection{Monotone partitions}
+
+Write \([n]=\{1,\ldots,n\}\). A permutation of \([n]\) is written
+\(\pi=(\pi_1,\ldots,\pi_n)\). A subsequence always retains the order of
+positions; its positions need not be consecutive. All monotonicity is
+strict. A \emph{monotone partition} partitions the positions into subsequences,
+each of which is increasing or decreasing. Its minimum size is \(P(\pi)\).
+Singleton parts may be given either orientation.
+
+The same notation will be used for sequences of distinct numbers.
+For \(X\subseteq[n]\), \(\pi|_X\) is the subsequence on the positions in \(X\).
+The empty sequence has a partition into zero parts. We write
+\(\LIS(q)\) and \(\LDS(q)\) for the lengths of a longest increasing and a
+longest decreasing subsequence of \(q\), respectively, with both values zero
+when \(q\) is empty.
+
+\begin{lemma}[Monotone rank coloring]\label{lem:rank}
+A sequence \(q\) of distinct numbers can be partitioned into at most
+\(\LDS(q)\) increasing subsequences and into at most \(\LIS(q)\) decreasing
+subsequences.
+\end{lemma}
+\begin{proof}
+Assign to each position \(i\) the length \(r_i\) of a longest decreasing
+subsequence ending at \(i\). If \(i<j\) and \(q_i>q_j\), such a subsequence
+can be extended by \(q_j\), so \(r_j\geq r_i+1\).
+Consequently, positions with equal rank form an increasing subsequence.
+There are at most \(\LDS(q)\) ranks. Reversing the inequalities proves
+the decreasing version. The empty case is immediate.
+\end{proof}
+
+\subsection{Caterpillars and relaxed agreement}
+
+An unrooted binary phylogenetic tree has distinctly labeled leaves and
+unlabeled internal vertices of degree three. A caterpillar is such a tree
+whose internal vertices form a path. For a nonempty subset \(S\) of its
+leaf set, \(T|S\) is the minimal subtree connecting \(S\), with unlabeled
+degree-two vertices suppressed; for a singleton it is the single labeled
+vertex.
+
+A relaxed agreement forest for \(T_1,T_2\) is a partition
+\(\mathcal{S}\) of their common leaf set such that \(T_1|S\) and \(T_2|S\)
+are label-preservingly isomorphic for every \(S\in\mathcal{S}\).
+There is no disjointness requirement on these induced subtrees.
+Write \(\mraf(T_1,T_2)\) for the minimum possible \(|\mathcal{S}|\).
+The terminology \emph{maximum} follows~\cite{ArdevolMartinezEtAl2026}.
+
+For an ordering \(\sigma=(\sigma_1,\ldots,\sigma_N)\), \(N\geq4\), define
+\(C(\sigma)\) explicitly as follows. Its internal path has vertices
+\(v_1,\ldots,v_{N-2}\). Attach leaves \(\sigma_1,\sigma_2\) to \(v_1\),
+leaves \(\sigma_{N-1},\sigma_N\) to \(v_{N-2}\), and leaf \(\sigma_j\)
+to \(v_{j-1}\) for \(3\leq j\leq N-2\). Thus the two end pairs are cherries.
+Set
+\[
+M(\sigma)=\mraf\bigl(C(1,2,\ldots,N),C(\sigma)\bigr).
+\]
+All caterpillars constructed in the reduction have at least \(1024\) leaves.
+
+\begin{proposition}[Caterpillar comparison]\label{prop:comparison}
+For every permutation \(\sigma\) of length at least four,
+\begin{equation}\label{eq:comparison}
+M(\sigma)\leq P(\sigma)\leq M(\sigma)+2\sqrt{2M(\sigma)}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Every monotone partition gives a relaxed agreement forest, proving the
+first inequality. The second is Lemma~5 of
+Ard\'evol Mart\'inez et al.~\cite{ArdevolMartinezEtAl2026}, applied to an
+optimal forest.
+\end{proof}
+
+The comparison is the only quantitative property of phylogenetic trees
+used in the reduction.
+
+\section{Exact amplification of monotone partitions}\label{sec:amp}
+
+\subsection{The construction}
+
+For a positive integer \(t\), let \(H_t\) be the permutation of \([t^2]\)
+consisting of \(t\) decreasing blocks of length \(t\), with successive
+blocks occupying increasing value ranges:
+\[
+H_t=(t,t-1,\ldots,1;\;2t,2t-1,\ldots,t+1;\;\ldots;\;
+       t^2,t^2-1,\ldots,t^2-t+1).
+\]
+Think of the blocks as rows, read from left to right and from top to bottom.
+Every row is decreasing, and every column is increasing.
+
+For a permutation \(\pi\) of \([n]\), its inflation
+\(\sigma=\pi[H_t]\) replaces the \(i\)th entry by a copy of \(H_t\) with
+value range \(\{(\pi_i-1)t^2+1,\ldots,\pi_i t^2\}\). Explicitly,
+\begin{equation}\label{eq:inflation}
+\sigma_{(i-1)t^2+rt+s+1}
+  =(\pi_i-1)t^2+(r+1)t-s,
+\end{equation}
+where \(i\in[n]\) and \(r,s\in\{0,\ldots,t-1\}\).
+The copy replacing \(\pi_i\) is called its \emph{gadget}.
+Distinct gadgets occupy disjoint consecutive position and value intervals.
+Their position order is the order of the source positions, and their value
+order is the order of the source values.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.8cm,y=0.8cm,>=Stealth,
+  every node/.style={font=\small}]
+  \foreach \r in {0,1,2} {
+    \foreach \s in {0,1,2} {
+      \pgfmathtruncatemacro{\entry}{3*(\r+1)-\s}
+      \node[draw=black!40,minimum size=0.65cm,fill=black!2]
+        at (\s,-\r) {\entry};
+    }
+  }
+  \draw[->,thick,downcolor] (-0.3,0.65)--(2.35,0.65)
+    node[midway,above=2pt,text=black]{decreasing row};
+  \draw[->,thick,upcolor] (2.8,0.25)--(2.8,-2.3)
+    node[midway,right=4pt,align=left,text=black]{increasing\\column};
+  \node[anchor=west,align=left] at (5.1,-0.35)
+    {\(\displaystyle H_3=(3,2,1;\,6,5,4;\,9,8,7)\)};
+  \node[anchor=west,align=left,text width=5.7cm] at (5.1,-1.4)
+    {Read rows in order. Later rows contain only larger values, so a
+    decreasing subsequence stays in one row.};
+\end{tikzpicture}
+\caption{The square layered gadget. An increasing source part lifts through
+columns; a decreasing source part lifts through rows.}
+\label{fig:gadget}
+\end{figure}
+
+\subsection{The local dichotomy}
+
+In a monotone partition of an inflated permutation, call increasing parts
+\emph{red} and decreasing parts \emph{blue}. These names specify orientations,
+not individual colors: there may be many distinct red and blue parts.
+
+\begin{lemma}[Local dichotomy]\label{lem:local}
+In every monotone partition of \(\pi[H_t]\), each gadget meets at least
+\(t\) red parts or at least \(t\) blue parts.
+\end{lemma}
+\begin{proof}
+If some row of the gadget is entirely assigned to red parts, its \(t\)
+entries belong to distinct red parts, since the row is decreasing.
+Otherwise, every row has an entry assigned to a blue part. Select one such
+entry in each row. No blue part can meet two rows of the same gadget:
+all positions and values of a later row exceed those of an earlier row.
+The selected entries therefore belong to \(t\) distinct blue parts.
+\end{proof}
+
+\begin{theorem}[Exact amplification]\label{thm:amp}
+For every permutation \(\pi\) and every positive integer \(t\),
+\begin{equation}\label{eq:amp}
+P(\pi[H_t])=tP(\pi).
+\end{equation}
+\end{theorem}
+\begin{proof}
+For the upper bound, take an optimal monotone partition of \(\pi\).
+For each increasing part and each of the \(t\) column indices, concatenate
+that column from all its gadgets, in source position order. Each resulting
+subsequence increases, both within a gadget and between gadgets.
+For each decreasing part, concatenate corresponding rows instead.
+The resulting \(t\) subsequences decrease. These constructions partition
+all inflated entries and give
+\[
+P(\pi[H_t])\leq tP(\pi).
+\]
+
+For the lower bound, consider any monotone partition of \(\pi[H_t]\) into
+\(a\) red parts and \(b\) blue parts.
+Tag a gadget red if it contains a row assigned entirely to red parts, and
+blue otherwise. By the proof of Lemma~\ref{lem:local}, a red-tagged gadget
+meets at least \(t\) red parts and a blue-tagged gadget meets at least \(t\)
+blue parts. Let \(X\) and \(Y\) be the respective sets of source positions.
+Gadgets may meet parts of both orientations; the tag imposes no
+monochromaticity requirement.
+
+Suppose \(d\) positions in \(X\) form a decreasing subsequence of \(\pi\).
+A red part cannot meet two of their gadgets. Indeed, every entry of the
+later gadget occurs later but has smaller value than every entry of the
+earlier gadget. Thus the red-part identifiers meeting these \(d\) gadgets
+are pairwise disjoint sets, each of size at least \(t\). It follows that
+\(td\leq a\), and hence
+\[
+\LDS(\pi|_X)\leq\floor{\frac at}.
+\]
+Lemma~\ref{lem:rank} partitions \(\pi|_X\) into at most
+\(\floor{a/t}\) increasing subsequences.
+
+Symmetrically, along an increasing subsequence of the blue-tagged source
+positions, no blue part can meet two gadgets. Therefore
+\[
+\LIS(\pi|_Y)\leq\floor{\frac bt},
+\]
+and \(\pi|_Y\) can be partitioned into at most \(\floor{b/t}\) decreasing
+subsequences. Combining the two source partitions gives
+\[
+P(\pi)\leq\floor{\frac at}+\floor{\frac bt}
+          \leq\frac{a+b}{t}.
+\]
+Thus \(a+b\geq tP(\pi)\). The inflated partition was arbitrary, proving
+the lower bound and the identity.
+\end{proof}
+
+\begin{remark}\label{rem:example}
+For \(\pi=(2,4,1,3)\) and \(t=2\), the inflated permutation is
+\[
+(6,5,8,7;\;14,13,16,15;\;2,1,4,3;\;10,9,12,11).
+\]
+The source parts \((2,3)\) and \((4,1)\) lift to the increasing parts
+\((6,8,10,12)\), \((5,7,9,11)\), and the decreasing parts
+\((14,13,2,1)\), \((16,15,4,3)\).
+Since \(\pi\) is neither increasing nor decreasing, \(P(\pi)=2\);
+Theorem~\ref{thm:amp} gives inflated PIMS optimum \(4\).
+\end{remark}
+
+\section{The reduction to caterpillar MRAF}\label{sec:hardness}
+
+The amplification separates adjacent source objective values by \(t\).
+We now choose \(t\) so that the additive error in
+Proposition~\ref{prop:comparison} is at most half that distance.
+
+\begin{lemma}[Half-step recovery]\label{lem:recovery}
+Let \(\pi\) have length \(n\geq1\), let \(t=32n\), and put
+\(\sigma=\pi[H_t]\). If \(p=P(\pi)\) and \(m=M(\sigma)\), then
+\begin{equation}\label{eq:halfstep}
+tp-\frac t2\leq m\leq tp.
+\end{equation}
+In particular,
+\begin{equation}\label{eq:recovery}
+P(\pi)=\ceil{\frac{M(\pi[H_{32n}])}{32n}}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Theorem~\ref{thm:amp} and Proposition~\ref{prop:comparison} give
+\[
+m\leq tp\leq m+2\sqrt{2m}.
+\]
+Since \(p\leq n\), we have \(m\leq tn=32n^2\), whence
+\[
+2\sqrt{2m}\leq 2\sqrt{64n^2}=16n=\frac t2.
+\]
+This proves~\eqref{eq:halfstep}. Dividing by \(t>0\) gives
+\(p-\tfrac12\leq m/t\leq p\).
+As \(p\) is an integer, \(\ceil{m/t}=p\).
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=2.4cm,y=0.85cm,>=Stealth,
+  every node/.style={font=\small}]
+  \draw[->,black!55] (-0.8,0)--(1.35,0)
+    node[right,text=black]{\(m/t\)};
+  \foreach \x/\lab in {-0.5/{k-\frac12},0/{k},0.5/{k+\frac12},1/{k+1}} {
+    \draw[black!60] (\x,-0.07)--(\x,0.07);
+    \node[below=5pt] at (\x,0) {\(\lab\)};
+  }
+  \draw[densely dashed,black!55] (0,-0.15)--(0,1.95);
+  \node[above,align=center] at (0,1.95) {decision\\threshold};
+  \draw[line width=3pt,upcolor] (-0.5,0.72)--(0,0.72);
+  \fill[upcolor] (-0.5,0.72) circle (2pt);
+  \fill[upcolor] (0,0.72) circle (2pt);
+  \node[left=8pt] at (-0.5,0.72) {\(p=k\)};
+  \draw[line width=3pt,downcolor] (0.5,1.4)--(1,1.4);
+  \fill[downcolor] (0.5,1.4) circle (2pt);
+  \fill[downcolor] (1,1.4) circle (2pt);
+  \node[right=8pt] at (1,1.4) {\(p=k+1\)};
+\end{tikzpicture}
+\caption{The possible intervals for \(m/t\) corresponding to consecutive
+source optima are disjoint. Rounding upward recovers \(p\); threshold \(k\)
+separates the two decision cases.}
+\label{fig:rounding}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+First we prove NP-hardness. Given a PIMS instance \((\pi,k)\), with
+\(\pi\) a permutation of \([n]\), \(n\geq1\), construct
+\[
+t=32n,\qquad
+\sigma=\pi[H_t],\qquad
+K=tk.
+\]
+Output the two caterpillars \(C(1,\ldots,nt^2)\), \(C(\sigma)\), and
+threshold \(K\). We claim that
+\begin{equation}\label{eq:decision}
+P(\pi)\leq k\quad\Longleftrightarrow\quad M(\sigma)\leq K.
+\end{equation}
+If \(p=P(\pi)\leq k\), then Lemma~\ref{lem:recovery} gives
+\(M(\sigma)\leq tp\leq tk=K\).
+If \(p>k\), integrality gives \(p\geq k+1\), and the same lemma gives
+\[
+M(\sigma)\geq tp-\frac t2
+  \geq t(k+1)-\frac t2
+  =K+\frac t2>K.
+\]
+This proves~\eqref{eq:decision}.
+
+Each output tree has
+\[
+N=nt^2=1024n^3
+\]
+leaves and \(N-2\) internal vertices. Equation~\eqref{eq:inflation}
+constructs its leaf order by a direct enumeration of \(N\) entries.
+All leaf and vertex identifiers have \(O(\log N)\) bits, so the trees have
+polynomial encoding length and can be constructed in polynomial time.
+The budget \(K=32nk\) has \(O(\log n+\log(k+1))\) bits.
+In particular, no restriction \(k\leq n\) is required to keep the
+construction polynomial. The source problem remains NP-complete on
+nonempty permutations; an empty input, if allowed, is trivial.
+
+For membership in NP, a certificate assigns the \(N\) leaves to at most
+\(N\) named parts. Verify that the assignment partitions the leaf set
+and that the number of nonempty parts is at most \(K\).
+For each part \(S\), construct \(T_1|S\) and \(T_2|S\) and test
+label-preserving tree isomorphism. This is polynomial: root both restricted
+trees at the same chosen labeled leaf and recursively compute canonical
+encodings by sorting the encodings of the children. Singleton parts are
+checked directly. There are at most \(N\) parts and every restricted tree
+has \(O(N)\) vertices, so the complete verification is polynomial.
+Thus the decision problem is in NP and is NP-complete.
+An exact optimization algorithm would answer the decision problem by
+comparison with \(K\), proving the final assertion.
+\end{proof}
+
+\begin{corollary}[One-call optimization reduction]\label{cor:oracle}
+The exact PIMS optimum of an \(n\)-entry permutation, \(n\geq1\), can be computed from
+one exact caterpillar-MRAF query on \(1024n^3\) leaves, followed by integer
+division and rounding upward.
+\end{corollary}
+\begin{proof}
+Apply~\eqref{eq:recovery}. Since \(m,t\) are integers and \(t>0\),
+\(\ceil{m/t}=\floor{(m+t-1)/t}\).
+\end{proof}
+
+\begin{remark}
+The constant \(32\) is chosen to make the error bound exactly \(t/2\).
+More generally, \(t=cn\) with an integer \(c>8\) makes
+\(2\sqrt{2tn}<t\), which suffices for ceiling recovery. The larger constant
+has no bearing on polynomiality.
+The target threshold is \(K=32nk\), so the reduction does not keep the
+component budget fixed. Its hardness conclusion concerns variable budgets.
+\end{remark}
+
+\section{Formal verification and reproducibility}\label{sec:formal}
+
+An accompanying development in Lean~4~\cite{deMouraUllrich2021}, using
+mathlib~\cite{mathlib2020}, verifies the amplification theorem for an
+explicit finite permutation. Its central statement is:
+\begin{quote}
+\small
+\begin{verbatim}
+theorem permutation_amplification
+    {n t : Nat} (p : Equiv.Perm (Fin n)) (ht : 0 < t) :
+    sourceOpt (inflate p t) = t * sourceOpt p
+\end{verbatim}
+\end{quote}
+Here \texttt{sourceOpt} minimizes the total number of increasing and
+decreasing colors, and \texttt{inflate} is a composition of finite
+equivalences. The development proves its coordinate formula and the
+equivalence between ordinary monotone colorings and the gadget
+constraints used in the counting proof.
+
+For source recoloring, the formal proof uses finite unions of color
+resources instead of invoking a separate chain-partition theorem.
+Let \(S_v\) be a set of at least \(t\) color identifiers, disjoint from
+\(S_u\) whenever \(u\) precedes \(v\) in the relevant transitive relation.
+Define \(U_v\) as the union of \(S_w\) over predecessors \(w\) of \(v\),
+including \(v\). If \(u\) precedes \(v\), then
+\(|U_v|\geq |U_u|+t\). With \(a\) available identifiers,
+\(\floor{|U_v|/t}-1\) is a color below \(\floor{a/t}\) that strictly
+increases along the relation. This proves the same recoloring bound
+used in Theorem~\ref{thm:amp}.
+
+The development also defines a quartet specification of caterpillar
+agreement. For \(a<b<c<d\), it requires the split \(ab\mid cd\) to agree
+between the position order and the value order. A partition is valid when
+every quartet contained in a part satisfies this condition; parts of size
+at most three satisfy it vacuously. The formalization proves that the
+minimum quartet partition size is at most \texttt{sourceOpt}.
+The upper comparison is the explicit proposition
+\texttt{CaterpillarComparison}. Given a proof of that proposition, the
+development verifies the \(32n\) half-step interval, ceiling recovery,
+and decision equivalence. Table~\ref{tab:lean} identifies the principal
+declarations.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}p{0.41\linewidth}p{0.54\linewidth}@{}}
+\toprule
+Statement & Lean declaration in namespace \texttt{Mraf}\\
+\midrule
+Exact amplification & \texttt{permutation\_amplification}\\
+Half-step interval & \texttt{uniform\_half\_step}\\
+Ceiling recovery & \texttt{uniform\_exact\_recovery}\\
+Decision equivalence & \texttt{uniform\_reduction\_correct}\\
+Exact output length \(1024n^3\) & \texttt{uniformReduction\_size}\\
+\bottomrule
+\end{tabular}
+\caption{The half-step, recovery, and decision statements take
+\texttt{CaterpillarComparison} as an explicit hypothesis. Amplification
+and the output-length identity do not.}
+\label{tab:lean}
+\end{table}
+
+The formal taxa are source positions. Ordering them by their values gives
+the leaf order \(\pi^{-1}\). This convention matches
+\((C(\id),C(\pi))\) after relabeling taxon \(\pi_i\) as \(i\) and
+swapping the two input trees. The graph-theoretic justification of this
+correspondence and of quartet characterization is not formalized.
+Neither are the published comparison, PIMS NP-hardness, encoded
+polynomial-time computation, or NP membership. The artifact therefore
+provides partial verification of the NP-completeness argument: it checks
+the combinatorial core and a reduction conditional on
+\texttt{CaterpillarComparison}. The written proof and cited results supply
+the graph interpretation and complexity-theoretic ingredients outside
+this machine-checked portion.
+
+The source is supplied in \texttt{anc/lean/}, with Lean~4.19.0,
+mathlib~v4.19.0, and pinned dependency revisions. The modular build, a
+combined-source build, and the axiom audit succeed. The audited statements
+use only \texttt{propext}, \texttt{Classical.choice}, and
+\texttt{Quot.sound}; there are no proof placeholders or added mathematical
+axioms. An explicit theorem hypothesis is not an axiom dependency, so the
+statements themselves, as well as the audit, specify the verification scope.
+The artifact contains the commands and logs needed to reproduce these checks.
+
+\section{Discussion}
+
+Theorem~\ref{thm:main} shows that the caterpillar restriction alone does not
+make exact MRAF optimization polynomial-time solvable unless \(P=NP\).
+Both input trees have a single internal spine, so their different
+arrangements of leaf labels suffice to encode a hard problem.
+
+The reduction uses a simple separation principle: exact scaling of one
+objective can overcome a sublinear additive discrepancy with another.
+Here the square layered gadget supplies the scaling, and the published
+caterpillar comparison supplies the discrepancy bound. The resulting
+hardness proof uses ordinary unrooted binary caterpillars throughout and
+places no constraints on the endpoints of forest components.
+Corollary~\ref{cor:oracle} additionally gives exact optimization recovery
+from a single MRAF query. Amplification, recovery, and decision equivalence
+are consequences of the same construction.
+
+Fixed-parameter tractability in \(K\) is asked in
+\cite[Section~7]{ArdevolMartinezEtAl2026}: can the running time be
+\(f(K)N^c\), with \(c\) independent of \(K\)? Our target budget
+\(K=32nk\) depends on the source length, so this reduction does not settle
+that question. Further questions include reducing the cubic expansion and
+formalizing the graph and complexity definitions.
+
+\paragraph{AI assistance.}
+OpenAI's ChatGPT was used in developing and checking the argument,
+drafting the manuscript, and preparing the Lean formalization.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
